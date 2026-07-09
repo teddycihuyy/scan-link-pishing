@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>LinkGuard Mobile - by Teddy</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<style>
+:root{
+  --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --accent:#38bdf8;
+}
+body.light{--bg:#f0f9ff; --card:#fff; --text:#0f172a; --accent:#0284c7;}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:.3s}
+.container{flex:1;padding:20px;display:flex;flex-direction:column;justify-content:center;gap:15px}
+.box{background:var(--card);padding:22px;border-radius:24px;box-shadow:0 8px 25px rgba(0,0,0,0.25);animation:pop.4s}
+@keyframes pop{from{transform:translateY(20px);opacity:0}}
+h1{font-size:24px;margin:0;text-align:center} h1 span{color:var(--accent)}
+.desc{text-align:center;font-size:14px;opacity:.8;margin-top:5px}
+input{width:100%;padding:16px;margin:10px 0;border:2px solid #334155;border-radius:14px;background:transparent;color:var(--text);font-size:16px}
+.btn-group{display:flex;gap:10px}
+button{flex:1;padding:16px;background:linear-gradient(90deg,#38bdf8,#0ea5e9);color:#fff;border:none;border-radius:14px;font-weight:700;font-size:16px;cursor:pointer}
+button:active{transform:scale(.97)}
+.btn-scan{background:linear-gradient(90deg,#22c55e,#16a34a)}
+#reader{width:100%;margin-top:10px;border-radius:14px;overflow:hidden;display:none}
+#hasil{margin-top:15px;padding:14px;border-radius:14px;font-weight:600;text-align:center;font-size:15px;display:none}
+.hijau{background:#10b98120;color:#10b981;border:1px solid #10b981}
+.merah{background:#ef444420;color:#ef4444;border:1px solid #ef4444}
+.kuning{background:#f59e0b20;color:#f59e0b;border:1px solid #f59e0b}
+.badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.badge{background:#334155;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.toggle{position:fixed;top:15px;right:15px;background:var(--card);border:none;padding:10px 14px;border-radius:50%;cursor:pointer;color:var(--text);font-size:18px;z-index:10}
+.watermark{text-align:center;padding:15px;font-size:12px;color:#64748b;background:var(--card);border-top:1px solid #334155}
+.watermark b{color:var(--accent)}
+</style>
+</head>
+<body>
+<button class="toggle" onclick="document.body.classList.toggle('light')">🌙</button>
+
+<div class="container">
+  <div class="box">
+    <h1>🛡️ Link<span>Guard</span></h1>
+    <p class="desc">Cek link 1 detik. Scan QR atau tempel link by Teddy</p>
+
+    <input type="url" id="link" placeholder="Tempel link di sini..." inputmode="url">
+
+    <div class="btn-group">
+      <button onclick="cek()">SCAN LINK 🚀</button>
+      <button class="btn-scan" onclick="toggleScanner()">SCAN QR 📷</button>
+    </div>
+
+    <div id="reader"></div>
+    <div id="hasil"></div>
+
+    <div class="badges" style="margin-top:15px">
+      <div class="badge">DANA</div><div class="badge">BCA</div><div class="badge">GoPay</div>
+      <div class="badge">Shopee</div><div class="badge">Tokopedia</div>
+    </div>
+  </div>
+</div>
+
+<div class="watermark">
+  Made with 💙 by <b>Teddy</b> | Edukasi Anti Phishing 2026
+</div>
+
+<script>
+const domainResmi = {
+  "dana": ["dana.id", "link.dana.id"],
+  "bca": ["bca.co.id", "klikbca.com"],
+  "gopay": ["go.id"],
+  "shopee": ["shopee.co.id"],
+  "tokopedia": ["tokopedia.com"],
+  "ovo": ["ovo.id"],
+  "bri": ["bri.co.id"],
+  "mandiri": ["mandiri.co.id"]
+};
+
+let html5QrCode;
+let scannerOn = false;
+
+function toggleScanner(){
+  const reader = document.getElementById('reader');
+  if(scannerOn){
+    html5QrCode.stop().then(()=>{reader.style.display='none'; scannerOn=false});
+    return;
+  }
+  reader.style.display='block';
+  html5QrCode = new Html5Qrcode("reader");
+  html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 },
+    (decodedText) => {
+      document.getElementById('link').value = decodedText;
+      cek();
+      html5QrCode.stop();
+      reader.style.display='none';
+      scannerOn=false;
+    },
+    (errorMessage) => {}
+  ).then(()=>{scannerOn=true});
+}
+
+function cek(){
+  const input = document.getElementById('link').value.toLowerCase().trim();
+  const hasil = document.getElementById('hasil');
+  hasil.style.display = "block";
+  hasil.className = "";
+
+  if(!input){
+    hasil.className = "kuning";
+    hasil.innerHTML = "⚠️ Tempel link atau scan QR dulu ya";
+    return;
+  }
+
+  let ketemuBrand = null;
+  for(let brand in domainResmi){
+    if(input.includes(brand)){
+      ketemuBrand = brand;
+      break;
+    }
+  }
+
+  if(!ketemuBrand){
+    hasil.className = "kuning";
+    hasil.innerHTML = "🤔 Brand tidak dikenali. Jangan isi OTP/PIN!";
+    return;
+  }
+
+  const resmi = domainResmi[ketemuBrand];
+  let isResmi = resmi.some(domain => {
+    try{
+      let url = new URL(input.startsWith('http')? input : 'https://' + input);
+      return url.hostname === domain || url.hostname.endsWith('.' + domain);
+    }catch{ return false }
+  });
+
+  if(isResmi){
+    hasil.className = "hijau";
+    hasil.innerHTML = `✅ AMAN! Link resmi ${ketemuBrand.toUpperCase()}`;
+  } else {
+    hasil.className = "merah";
+    hasil.innerHTML = `⛔ BAHAYA! Bukan link ${ketemuBrand.toUpperCase()} resmi`;
+    navigator.vibrate?.([100,50,100]);
+  }
+}
+</script>
+</body>
+</html>
